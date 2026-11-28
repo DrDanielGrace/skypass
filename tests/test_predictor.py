@@ -1,7 +1,8 @@
 """End-to-end tests for PassPredictor and solar ephemeris."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from skyfield.api import load
+from skyfield.positionlib import ICRF
 from skypass.predictor import PassPredictor
 from skypass.sun import AnalyticalSolarEphemeris, sun_altitude_at_observer, sun_gcrs_position_au
 
@@ -60,6 +61,41 @@ class TestPassPredictor:
         assert first_vis.is_sunlit is True
         assert first_vis.sun_altitude_culmination <= -6.0
         assert first_vis.max_altitude >= 10.0
+
+    def test_visibility_uses_illumination_at_reported_time(self, monkeypatch):
+        predictor = PassPredictor(SAMPLE_TLE_LINE1, SAMPLE_TLE_LINE2)
+        start = datetime(2026, 11, 19, tzinfo=timezone.utc)
+        inputs = {"lat": 6.5244, "lon": 3.3792, "days": 1,
+                  "start_time": start, "filter_visible_only": False}
+        first = predictor.compute_passes(**inputs)[0]
+        monkeypatch.setattr("skypass.predictor.sun_altitude_at_observer", lambda *_: -30.0)
+        monkeypatch.setattr(ICRF, "is_sunlit",
+                            lambda position, _: position.t.utc_datetime() != first.culminate_time)
+        eclipse = predictor.compute_passes(**inputs)[0]
+        assert eclipse.culminate_time == first.culminate_time
+        assert eclipse.sun_altitude_culmination == -30.0
+        assert eclipse.is_sunlit is False
+        assert eclipse.is_visible is False
+
+    def test_partial_passes_are_kept_at_both_window_edges(self):
+        predictor = PassPredictor(SAMPLE_TLE_LINE1, SAMPLE_TLE_LINE2)
+        inputs = {"lat": 6.5244, "lon": 3.3792, "days": 1, "filter_visible_only": False}
+        start = datetime(2026, 11, 19, tzinfo=timezone.utc)
+        full = predictor.compute_passes(start_time=start, **inputs)[0]
+
+        start = full.culminate_time + timedelta(seconds=30)
+        clipped_start = predictor.compute_passes(start_time=start, **inputs)[0]
+        assert clipped_start.starts_before_window and not clipped_start.ends_after_window
+        assert abs(clipped_start.rise_time - start) < timedelta(milliseconds=1)
+        assert clipped_start.culminate_time == clipped_start.rise_time
+        assert abs(clipped_start.set_time - full.set_time) < timedelta(seconds=2)
+
+        end = full.culminate_time - timedelta(seconds=30)
+        clipped_end = predictor.compute_passes(start_time=end - timedelta(days=1), **inputs)[-1]
+        assert clipped_end.ends_after_window and not clipped_end.starts_before_window
+        assert abs(clipped_end.set_time - end) < timedelta(milliseconds=1)
+        assert clipped_end.culminate_time == clipped_end.set_time
+        assert abs(clipped_end.rise_time - full.rise_time) < timedelta(seconds=2)
 
 
 class TestSolarCalculations:

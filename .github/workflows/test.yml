@@ -22,13 +22,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: "pip"
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install .[test]
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install locked dependencies
+        run: uv sync --locked --extra test --python ${{ matrix.python-version }}
 
       - name: Run pytest
-        run: |
-          pytest -v --color=yes
+        run: uv run --no-sync pytest -v --color=yes

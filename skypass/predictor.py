@@ -1,7 +1,7 @@
 """Satellite pass prediction and visibility calculation engine."""
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, List, Optional
 import zoneinfo
 
@@ -29,6 +29,8 @@ class PassRecord:
     sun_altitude_culmination: float
     is_sunlit: bool
     is_visible: bool
+    starts_before_window: bool = False
+    ends_after_window: bool = False
 
     def local_culminate_time(self, tz_name: str = "Africa/Lagos") -> datetime:
         """Return the culmination time in the specified local timezone."""
@@ -112,6 +114,9 @@ class PassPredictor:
     ) -> List[PassRecord]:
         """Compute passes over the given latitude and longitude.
 
+        Passes in progress at either end are clipped to the prediction window.
+        Visibility is evaluated at the highest point within that window.
+
         Args:
             lat: Observer latitude in degrees (North positive).
             lon: Observer longitude in degrees (East positive).
@@ -134,46 +139,40 @@ class PassPredictor:
             else:
                 now = start_time.astimezone(timezone.utc)
 
-        t0 = self.ts.utc(now.year, now.month, now.day, now.hour, now.minute, now.second)
-        
-        # Calculate t1 using UTC timestamp math
-        t1_dt = datetime.fromtimestamp(now.timestamp() + (days * 86400), tz=timezone.utc)
-        t1 = self.ts.utc(t1_dt.year, t1_dt.month, t1_dt.day, t1_dt.hour, t1_dt.minute, t1_dt.second)
+        t0 = self.ts.from_datetime(now)
+        t1 = self.ts.from_datetime(now + timedelta(days=days))
 
         # Skyfield find_events: 0=rise, 1=culminate, 2=set
         t_events, events = self.satellite.find_events(
             topos, t0, t1, altitude_degrees=min_altitude
         )
 
-        # Pair events into discrete passes
-        raw_passes: List[dict] = []
-        current: dict = {}
+        relative_position = self.satellite - topos
+        raw_passes: list[tuple[Time, list[Time], Time, bool, bool]] = []
+        starts_before_window = relative_position.at(t0).altaz()[0].degrees > min_altitude
+        rise = t0 if starts_before_window else None
+        peaks: list[Time] = []
         for t_evt, evt_code in zip(t_events, events):
             if evt_code == 0:
-                current = {"rise": t_evt}
-            elif evt_code == 1 and "rise" in current:
-                current["culminate"] = t_evt
-            elif evt_code == 2 and "culminate" in current:
-                current["set"] = t_evt
-                raw_passes.append(current)
-                current = {}
+                rise, peaks, starts_before_window = t_evt, [], False
+            elif evt_code == 1 and rise is not None:
+                peaks.append(t_evt)
+            elif evt_code == 2 and rise is not None:
+                if t_evt - rise > 0:
+                    raw_passes.append((rise, peaks, t_evt, starts_before_window, False))
+                rise, peaks = None, []
+        if rise is not None and t1 - rise > 0:
+            raw_passes.append((rise, peaks, t1, starts_before_window, True))
 
         results: List[PassRecord] = []
-        for p in raw_passes:
-            t_rise = p["rise"]
-            t_culm = p["culminate"]
-            t_set = p["set"]
-
-            # Altitude & Azimuth at culmination
-            diff_culm = (self.satellite - topos).at(t_culm)
-            alt_culm, az_culm, _ = diff_culm.altaz()
-
-            # Azimuth at rise and set
-            diff_rise = (self.satellite - topos).at(t_rise)
-            _, az_rise, _ = diff_rise.altaz()
-
-            diff_set = (self.satellite - topos).at(t_set)
-            _, az_set, _ = diff_set.altaz()
+        for t_rise, peaks, t_set, clipped_start, clipped_end in raw_passes:
+            alt_rise, az_rise, _ = relative_position.at(t_rise).altaz()
+            alt_set, az_set, _ = relative_position.at(t_set).altaz()
+            candidates = [(t_rise, alt_rise, az_rise), (t_set, alt_set, az_set)]
+            for peak in peaks:
+                altitude, azimuth, _ = relative_position.at(peak).altaz()
+                candidates.append((peak, altitude, azimuth))
+            t_culm, alt_culm, az_culm = max(candidates, key=lambda item: item[1].degrees)
 
             # Solar conditions at culmination
             sun_alt_culm = sun_altitude_at_observer(topos, t_culm)
@@ -182,17 +181,10 @@ class PassPredictor:
             sat_at_culm = self.satellite.at(t_culm)
             is_sunlit_culm = bool(sat_at_culm.is_sunlit(self.ephemeris))
 
-            # Also check if sunlit at rise or set in case culmination is eclipsed
-            is_sunlit_any = (
-                is_sunlit_culm
-                or bool(self.satellite.at(t_rise).is_sunlit(self.ephemeris))
-                or bool(self.satellite.at(t_set).is_sunlit(self.ephemeris))
-            )
-
             is_vis = evaluate_visibility(
                 max_altitude=alt_culm.degrees,
                 sun_altitude=sun_alt_culm,
-                is_sunlit=is_sunlit_culm or is_sunlit_any,
+                is_sunlit=is_sunlit_culm,
                 min_altitude=min_altitude,
                 max_sun_altitude=max_sun_altitude,
             )
@@ -215,8 +207,10 @@ class PassPredictor:
                 set_compass=azimuth_to_compass(az_set.degrees),
                 duration_seconds=dur,
                 sun_altitude_culmination=sun_alt_culm,
-                is_sunlit=is_sunlit_culm or is_sunlit_any,
+                is_sunlit=is_sunlit_culm,
                 is_visible=is_vis,
+                starts_before_window=clipped_start,
+                ends_after_window=clipped_end,
             )
 
             if not filter_visible_only or is_vis:
