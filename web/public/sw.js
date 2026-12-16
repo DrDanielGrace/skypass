@@ -1,6 +1,6 @@
 /* SkyPass Service Worker — cache-first app shell for true offline boot. */
 
-const CACHE = "skypass-v2.0.0";
+const CACHE = "skypass-v2.0.1";
 const SHELL = [
   "./",
   "./index.html",

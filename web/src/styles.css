@@ -310,3 +310,23 @@ button { font-family: inherit; cursor: pointer; }
   .sky-arc { flex-basis: 130px; }
   .sky-arc svg { width: 130px; height: 130px; }
 }
+
+/* ---- TLE status strip & responsive mobile topbar ---- */
+.brand { color: var(--text); text-decoration: none; flex-shrink: 1; }
+.status-cluster { flex-shrink: 0; }
+.tle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 720px) {
+  .tb-link { display: none; }
+}
+@media (max-width: 520px) {
+  .topbar { padding: 0 0.75rem; height: 56px; }
+  .brand .wordmark { display: none; }
+}

@@ -16,15 +16,13 @@ try { document.documentElement.dataset.theme = localStorage.getItem("cg-theme") 
 </head>
 <body>
 <header class="topbar glass">
-  <div class="brand">
+  <a class="brand" href="../" aria-label="Creative Grace Aerospace">
     <img class="mark" src="./icons/cg-mark.svg" alt="" width="28" height="28">
     <span class="wordmark">Creative Grace</span>
-    <span class="pill-brand">Aerospace · SkyPass</span>
-  </div>
+    <span class="pill-brand">SkyPass</span>
+  </a>
   <div class="status-cluster">
-    <span id="tle-status" class="pill" role="status">TLE: bundled</span>
-    <button id="refresh-tle" class="btn-ghost" type="button">Refresh TLE</button>
-    <a class="tb-link" href="../">Aerospace Command</a>
+    <a class="tb-link" href="../">Aerospace</a>
     <div class="menu" id="universe-menu">
       <button id="universe-btn" class="btn-ghost" type="button" aria-haspopup="true" aria-expanded="false">Universe ▾</button>
       <div class="menu-pop" role="menu">
@@ -40,6 +38,10 @@ try { document.documentElement.dataset.theme = localStorage.getItem("cg-theme") 
 </header>
 
 <section class="controls" aria-label="Observer controls">
+  <div class="tle-bar">
+    <span id="tle-status" class="pill" role="status">TLE: bundled</span>
+    <button id="refresh-tle" class="btn-ghost" type="button">Refresh TLE</button>
+  </div>
   <div class="field">
     <label for="city-input">City</label>
     <div class="city-row">
