@@ -10,16 +10,32 @@
 <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./src/styles.css">
+<script>
+try { document.documentElement.dataset.theme = localStorage.getItem("cg-theme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }
+</script>
 </head>
 <body>
-<header class="topbar">
+<header class="topbar glass">
   <div class="brand">
-    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 15 Q 12 3, 21 15" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="9" r="1.6" fill="currentColor"/></svg>
-    <h1>SkyPass</h1>
+    <img class="mark" src="./icons/cg-mark.svg" alt="" width="28" height="28">
+    <span class="wordmark">Creative Grace</span>
+    <span class="pill-brand">Aerospace · SkyPass</span>
   </div>
   <div class="status-cluster">
     <span id="tle-status" class="pill" role="status">TLE: bundled</span>
     <button id="refresh-tle" class="btn-ghost" type="button">Refresh TLE</button>
+    <a class="tb-link" href="../">Aerospace Command</a>
+    <div class="menu" id="universe-menu">
+      <button id="universe-btn" class="btn-ghost" type="button" aria-haspopup="true" aria-expanded="false">Universe ▾</button>
+      <div class="menu-pop" role="menu">
+        <a href="https://creativegrace.tech"><span>Creative Grace</span><span class="host">creativegrace.tech</span></a>
+        <a href="https://aerospace.creativegrace.tech"><span>Aerospace</span><span class="host">aerospace</span></a>
+        <a href="https://game.creativegrace.tech"><span>Game Lab</span><span class="host">game</span></a>
+        <a href="https://software.creativegrace.tech"><span>Software</span><span class="host">software</span></a>
+        <a href="https://promise.creativegrace.tech"><span>Promise Grace</span><span class="host">promise</span></a>
+      </div>
+    </div>
+    <button id="theme-btn" class="tb-theme" type="button" aria-label="Toggle theme"></button>
   </div>
 </header>
 
