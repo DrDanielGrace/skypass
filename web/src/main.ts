@@ -66,7 +66,7 @@ function init() {
   void computeAndRender();
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
   window.addEventListener("online", () => updateStatusPill());
   window.addEventListener("offline", () => updateStatusPill());

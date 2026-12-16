@@ -2,10 +2,10 @@
 
 const CACHE = "skypass-v2.0.0";
 const SHELL = [
-  "/",
-  "/index.html",
-  "/manifest.webmanifest",
-  "/icons/icon.svg",
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icons/icon.svg",
 ];
 
 self.addEventListener("install", (event) => {
