@@ -29,6 +29,16 @@ class PassRecord:
     sun_altitude_culmination: float
     is_sunlit: bool
     is_visible: bool
+    satellite_name: str = "ISS (ZARYA)"
+
+    @property
+    def quality(self) -> str:
+        """Human-readable pass quality based on culmination altitude."""
+        if self.max_altitude >= 50.0:
+            return "Excellent"
+        if self.max_altitude >= 25.0:
+            return "Good"
+        return "Fair"
 
     def local_culminate_time(self, tz_name: str = "Africa/Lagos") -> datetime:
         """Return the culmination time in the specified local timezone."""
@@ -217,9 +227,25 @@ class PassPredictor:
                 sun_altitude_culmination=sun_alt_culm,
                 is_sunlit=is_sunlit_culm or is_sunlit_any,
                 is_visible=is_vis,
+                satellite_name=self.satellite.name,
             )
 
             if not filter_visible_only or is_vis:
                 results.append(record)
 
         return results
+
+
+def format_coordinates(lat: float, lon: float) -> str:
+    """Format observer coordinates with correct hemisphere suffixes.
+
+    Args:
+        lat: Latitude in degrees (North positive, South negative).
+        lon: Longitude in degrees (East positive, West negative).
+
+    Returns:
+        String like "6.5244°N, 3.3792°E" or "26.2041°S, 28.0473°E".
+    """
+    lat_hemi = "N" if lat >= 0 else "S"
+    lon_hemi = "E" if lon >= 0 else "W"
+    return f"{abs(lat):.4f}°{lat_hemi}, {abs(lon):.4f}°{lon_hemi}"

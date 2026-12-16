@@ -28,6 +28,7 @@ share/python-wheels/
 # Virtual environments
 .env
 .venv
+.venv/
 env/
 venv/
 ENV/
@@ -43,6 +44,12 @@ htmlcov/
 .cache/
 iss_tle.txt
 iss_tle_meta.json
+tle_*.txt
+tle_*_meta.json
+
+# Web PWA
+web/node_modules/
+web/dist/
 
 # IDEs
 .idea/
@@ -50,3 +57,5 @@ iss_tle_meta.json
 *.swp
 *.swo
 .DS_Store
+
+!web/src/lib/

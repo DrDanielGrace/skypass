@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060b14">
+<meta name="description" content="SkyPass — offline-first visible satellite pass predictor. Works on 3G, works offline.">
+<title>SkyPass — Visible Satellite Passes</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 15 Q 12 3, 21 15" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="9" r="1.6" fill="currentColor"/></svg>
+    <h1>SkyPass</h1>
+  </div>
+  <div class="status-cluster">
+    <span id="tle-status" class="pill" role="status">TLE: bundled</span>
+    <button id="refresh-tle" class="btn-ghost" type="button">Refresh TLE</button>
+  </div>
+</header>
+
+<section class="controls" aria-label="Observer controls">
+  <div class="field">
+    <label for="city-input">City</label>
+    <div class="city-row">
+      <input id="city-input" list="city-list" type="text" autocomplete="off"
+             placeholder="Lagos, Nigeria" aria-label="Observer city">
+      <datalist id="city-list"></datalist>
+      <button id="gps-btn" class="btn" type="button" title="Use device GPS">Use GPS</button>
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label for="sat-select">Satellite</label>
+      <select id="sat-select"></select>
+    </div>
+    <div class="field">
+      <label for="days-select">Window</label>
+      <select id="days-select">
+        <option value="7" selected>7 days</option>
+        <option value="14">14 days</option>
+      </select>
+    </div>
+    <div class="field toggle-field">
+      <label for="show-all">Show daylight / eclipsed</label>
+      <input id="show-all" type="checkbox">
+    </div>
+  </div>
+</section>
+
+<main id="results" class="results" aria-live="polite"></main>
+
+<footer class="foot">
+  <p>SkyPass 2.0 — offline-first SGP4 pass prediction. Built by
+    <a href="https://github.com/DrDanielGrace">Daniel Ayobamidele Grace</a> ·
+    <a href="https://aerospace.creativegrace.tech">Aerospace Command</a>
+  </p>
+</footer>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

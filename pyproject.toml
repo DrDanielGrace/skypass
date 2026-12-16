@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skypass"
-version = "0.1.0"
+version = "2.0.0"
 description = "Offline-first visible satellite pass predictor for Africa and beyond."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
-    { name = "SkyPass Contributors" }
+    { name = "Daniel Ayobamidele Grace" }
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -33,6 +33,10 @@ test = [
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/DrDanielGrace/skypass"
+Repository = "https://github.com/DrDanielGrace/skypass"
 
 [project.scripts]
 skypass = "skypass.cli:main"

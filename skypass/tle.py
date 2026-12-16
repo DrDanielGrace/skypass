@@ -86,7 +86,8 @@ class TLECache:
         self,
         cache_dir: Optional[Path] = None,
         ttl_seconds: int = DEFAULT_CACHE_TTL_SECONDS,
-        url: str = CELESTRAK_ISS_URL,
+        url: Optional[str] = None,
+        norad_id: int = 25544,
     ):
         """Initialize TLE cache.
 
@@ -94,7 +95,12 @@ class TLECache:
             cache_dir: Directory where cached files are stored. Defaults to
                 ~/.cache/skypass or $XDG_CACHE_HOME/skypass.
             ttl_seconds: Cache duration in seconds (default: 86400 / 24 hours).
-            url: Remote URL to download TLE from.
+            url: Remote URL to download TLE from. Defaults to the CelesTrak
+                endpoint for ``norad_id``.
+            norad_id: NORAD catalog number. The default 25544 (ISS) keeps the
+                historical ``iss_tle.txt`` / ``iss_tle_meta.json`` filenames;
+                any other ID uses ``tle_{norad_id}.txt`` /
+                ``tle_{norad_id}_meta.json``.
         """
         if cache_dir is None:
             base_cache = os.environ.get("XDG_CACHE_HOME")
@@ -105,10 +111,24 @@ class TLECache:
         else:
             self.cache_dir = Path(cache_dir)
 
+        self.norad_id = norad_id
         self.ttl_seconds = ttl_seconds
-        self.url = url
-        self.tle_file = self.cache_dir / "iss_tle.txt"
-        self.meta_file = self.cache_dir / "iss_tle_meta.json"
+        if url is not None:
+            self.url = url
+        elif norad_id == 25544:
+            self.url = CELESTRAK_ISS_URL
+        else:
+            self.url = (
+                "https://celestrak.org/NORAD/elements/gp.php"
+                f"?CATNR={norad_id}&FORMAT=tle"
+            )
+
+        if norad_id == 25544:
+            self.tle_file = self.cache_dir / "iss_tle.txt"
+            self.meta_file = self.cache_dir / "iss_tle_meta.json"
+        else:
+            self.tle_file = self.cache_dir / f"tle_{norad_id}.txt"
+            self.meta_file = self.cache_dir / f"tle_{norad_id}_meta.json"
 
     def _ensure_dir(self) -> None:
         self.cache_dir.mkdir(parents=True, exist_ok=True)
