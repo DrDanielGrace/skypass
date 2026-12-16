@@ -44,3 +44,6 @@ skypass = "skypass.cli:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+
+[tool.setuptools.packages.find]
+include = ["skypass*"]
