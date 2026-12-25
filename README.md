@@ -1,5 +1,7 @@
 # SkyPass 2.0
 
+![OSS Club · Winter ’27](./oss-club-light.svg)
+
 SkyPass tells anyone in Africa — or anywhere on Earth — when to look up and see the ISS, Tiangong, Hubble, and NOAA weather satellites. **Offline-first** and purpose-built for low-cost phones on 3G networks:
 
 - **Python library + CLI** (`skypass/`) — SGP4 pass prediction engine powered by Skyfield.
